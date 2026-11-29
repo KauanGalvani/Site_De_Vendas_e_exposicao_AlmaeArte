@@ -99,4 +99,19 @@ public class ComprasApiTests
         "Pagamento confirmado",
         compraAtualizada.GetProperty("status").GetString());
   }
+
+  [TestMethod]
+  public async Task ConfirmarPagamento_DeveRetornarNaoEncontradoParaCompraInexistente()
+  {
+    await using var fabrica = new WebApplicationFactory<Program>();
+    using var cliente = fabrica.CreateClient();
+
+    var idInexistente = Guid.NewGuid();
+
+    using var resposta = await cliente.PostAsJsonAsync(
+        $"/api/compras/{idInexistente}/confirmar-pagamento",
+        new { });
+
+    Assert.AreEqual(HttpStatusCode.NotFound, resposta.StatusCode);
+  }
 }
