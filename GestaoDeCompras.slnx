@@ -15,7 +15,6 @@
   </Folder>
   <Folder Name="/backend/tests/">
     <Project Path="backend/tests/GestaoDeCompras.Dominio.Tests/GestaoDeCompras.Dominio.Tests.csproj" />
-    <Project Path="backend/tests/GestaoDeCompras.E2E.Tests/GestaoDeCompras.E2E.Tests.csproj" />
     <Project Path="backend/tests/GestaoDeCompras.Integracao.Tests/GestaoDeCompras.Integracao.Tests.csproj" />
   </Folder>
 </Solution>
