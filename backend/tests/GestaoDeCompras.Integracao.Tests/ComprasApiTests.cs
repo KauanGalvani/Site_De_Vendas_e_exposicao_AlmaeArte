@@ -55,4 +55,17 @@ public class ComprasApiTests
 
     Assert.AreEqual(HttpStatusCode.BadRequest, resposta.StatusCode);
   }
+
+  [TestMethod]
+  public async Task RegistrarCompra_DeveRejeitarListaVazia()
+  {
+    await using var fabrica = new WebApplicationFactory<Program>();
+    using var cliente = fabrica.CreateClient();
+
+    using var resposta = await cliente.PostAsJsonAsync(
+        "/api/compras",
+        new { obraIds = Array.Empty<int>() });
+
+    Assert.AreEqual(HttpStatusCode.BadRequest, resposta.StatusCode);
+  }
 }
