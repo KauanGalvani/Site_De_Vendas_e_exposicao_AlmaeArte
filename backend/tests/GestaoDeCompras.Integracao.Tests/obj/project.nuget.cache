@@ -1,14 +1,16 @@
 {
   "version": 2,
-  "dgSpecHash": "2v1O/fKwjMU=",
+  "dgSpecHash": "+KvEWI+2jIs=",
   "success": true,
   "projectFilePath": "D:\\Documents\\CursoADP\\ProjetoFinal\\Site_De_Vendas_e_exposicao_AlmaeArte\\backend\\tests\\GestaoDeCompras.Integracao.Tests\\GestaoDeCompras.Integracao.Tests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.applicationinsights\\2.23.0\\microsoft.applicationinsights.2.23.0.nupkg.sha512",
+    "C:\\Users\\kauan\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.10\\microsoft.aspnetcore.openapi.10.0.10.nupkg.sha512",
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.codecoverage\\18.0.1\\microsoft.codecoverage.18.0.1.nupkg.sha512",
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.diasymreader\\2.0.0\\microsoft.diasymreader.2.0.0.nupkg.sha512",
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.extensions.dependencymodel\\6.0.2\\microsoft.extensions.dependencymodel.6.0.2.nupkg.sha512",
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.net.test.sdk\\18.0.1\\microsoft.net.test.sdk.18.0.1.nupkg.sha512",
+    "C:\\Users\\kauan\\.nuget\\packages\\microsoft.openapi\\2.7.5\\microsoft.openapi.2.7.5.nupkg.sha512",
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.testing.extensions.codecoverage\\18.1.0\\microsoft.testing.extensions.codecoverage.18.1.0.nupkg.sha512",
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.testing.extensions.telemetry\\2.0.2\\microsoft.testing.extensions.telemetry.2.0.2.nupkg.sha512",
     "C:\\Users\\kauan\\.nuget\\packages\\microsoft.testing.extensions.trxreport\\2.0.2\\microsoft.testing.extensions.trxreport.2.0.2.nupkg.sha512",
