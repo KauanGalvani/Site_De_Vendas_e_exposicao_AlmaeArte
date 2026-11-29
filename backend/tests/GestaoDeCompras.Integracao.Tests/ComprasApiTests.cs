@@ -42,4 +42,17 @@ public class ComprasApiTests
         "Aguardando pagamento",
         compra.GetProperty("status").GetString());
   }
+
+  [TestMethod]
+  public async Task RegistrarCompra_DeveRejeitarObraInexistente()
+  {
+    await using var fabrica = new WebApplicationFactory<Program>();
+    using var cliente = fabrica.CreateClient();
+
+    using var resposta = await cliente.PostAsJsonAsync(
+        "/api/compras",
+        new { obraIds = new[] { 999 } });
+
+    Assert.AreEqual(HttpStatusCode.BadRequest, resposta.StatusCode);
+  }
 }
