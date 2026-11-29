@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GestaoDeCompras.WebApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e7f303ba3b0ae9caf8cbccb04796e5b5f0269378")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a800cc7cb494276fef447fab1e5413e5e81dd8d3")]
 [assembly: System.Reflection.AssemblyProductAttribute("GestaoDeCompras.WebApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GestaoDeCompras.WebApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -22,4 +22,24 @@ public class ComprasApiTests
     Assert.AreEqual(JsonValueKind.Array, obras.ValueKind);
     Assert.IsTrue(obras.GetArrayLength() > 0);
   }
+
+  [TestMethod]
+  public async Task RegistrarCompra_DeveRetornarCompraCriada()
+  {
+    await using var fabrica = new WebApplicationFactory<Program>();
+    using var cliente = fabrica.CreateClient();
+
+    using var resposta = await cliente.PostAsJsonAsync(
+        "/api/compras",
+        new { obraIds = new[] { 1 } });
+
+    Assert.AreEqual(HttpStatusCode.Created, resposta.StatusCode);
+
+    var compra = await resposta.Content.ReadFromJsonAsync<JsonElement>();
+
+    Assert.AreEqual(39.90m, compra.GetProperty("total").GetDecimal());
+    Assert.AreEqual(
+        "Aguardando pagamento",
+        compra.GetProperty("status").GetString());
+  }
 }
