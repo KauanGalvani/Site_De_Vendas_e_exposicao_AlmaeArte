@@ -68,4 +68,35 @@ public class ComprasApiTests
 
     Assert.AreEqual(HttpStatusCode.BadRequest, resposta.StatusCode);
   }
+
+  [TestMethod]
+  public async Task ConfirmarPagamento_DeveAtualizarStatusDaCompra()
+  {
+    await using var fabrica = new WebApplicationFactory<Program>();
+    using var cliente = fabrica.CreateClient();
+
+    using var criacao = await cliente.PostAsJsonAsync(
+        "/api/compras",
+        new { obraIds = new[] { 1 } });
+
+    Assert.AreEqual(HttpStatusCode.Created, criacao.StatusCode);
+
+    var compraCriada = await criacao.Content.ReadFromJsonAsync<JsonElement>();
+    var id = compraCriada.GetProperty("id").GetString();
+
+    Assert.IsNotNull(id);
+
+    using var confirmacao = await cliente.PostAsJsonAsync(
+        $"/api/compras/{id}/confirmar-pagamento",
+        new { });
+
+    Assert.AreEqual(HttpStatusCode.OK, confirmacao.StatusCode);
+
+    var compraAtualizada =
+        await confirmacao.Content.ReadFromJsonAsync<JsonElement>();
+
+    Assert.AreEqual(
+        "Pagamento confirmado",
+        compraAtualizada.GetProperty("status").GetString());
+  }
 }
