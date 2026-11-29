@@ -1,0 +1,6 @@
+{
+  "GestaoDeCompras.Aplicacao, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\Documents\\CursoADP\\ProjetoFinal\\Site_De_Vendas_e_exposicao_AlmaeArte\\backend\\src\\Aplicacao\\GestaoDeCompras.Aplicacao",
+  "GestaoDeCompras.Dominio, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\Documents\\CursoADP\\ProjetoFinal\\Site_De_Vendas_e_exposicao_AlmaeArte\\backend\\src\\Dominio\\GestaoDeCompras.Dominio",
+  "GestaoDeCompras.Infra, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\Documents\\CursoADP\\ProjetoFinal\\Site_De_Vendas_e_exposicao_AlmaeArte\\backend\\src\\Infra\\GestaoDeCompras.Infra",
+  "GestaoDeCompras.WebApi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "D:\\Documents\\CursoADP\\ProjetoFinal\\Site_De_Vendas_e_exposicao_AlmaeArte\\backend\\src\\Api\\GestaoDeCompras.WebApi"
+}

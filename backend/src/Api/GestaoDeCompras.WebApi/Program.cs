@@ -88,6 +88,8 @@ app.MapPost("/api/compras/{id:guid}/confirmar-pagamento", async (
 
 app.Run();
 
+public partial class Program { }
+
 record RegistrarCompraRequest(List<int> ObraIds);
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
