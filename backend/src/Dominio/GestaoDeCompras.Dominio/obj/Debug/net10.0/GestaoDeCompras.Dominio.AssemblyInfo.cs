@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GestaoDeCompras.Dominio")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+21bdb817cbaaa3a7a2890aa384e5ab9edbcd6db9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cf1ffc642e34c167ed568bc85ef4efff0fa7ecd8")]
 [assembly: System.Reflection.AssemblyProductAttribute("GestaoDeCompras.Dominio")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GestaoDeCompras.Dominio")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
