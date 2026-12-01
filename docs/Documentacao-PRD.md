@@ -1,10 +1,10 @@
 # PRD — Alma E Arte
 
-Versão: 0.7
+Versão: 0.8
 
 Documento: Product Requirements Document
 
-Histórico da versão: versão 0.7 — inclusão da compra simulada, validação pela API e persistência dos registros no SQL Server. Não inclui pagamentos reais.
+Histórico da versão: versão 0.8 — documentação alinhada à implementação atual: compra simulada com várias obras, validação pela API e armazenamento temporário em memória. Não inclui pagamentos reais nem banco de dados.
 
 ## 1. Resumo executivo
 
@@ -14,7 +14,7 @@ O objetivo é reunir em um único espaço informações sobre a artista, sua his
 
 A plataforma contará com informações e imagens das obras, incluindo descrições e preços quando disponíveis. Os interessados poderão entrar em contato com a artista pelo Instagram para demonstrar interesse em uma obra ou solicitar encomendas personalizadas.
 
-Na primeira versão, além da apresentação e divulgação do trabalho artístico, o site permitirá que o visitante realize uma compra simulada de uma obra. Essa funcionalidade terá finalidade demonstrativa: a API validará a solicitação e registrará a compra no banco de dados, sem realizar pagamento real, cobrança ou movimentação financeira.
+Na primeira versão, além da apresentação e divulgação do trabalho artístico, o site permitirá que o visitante realize uma compra simulada de uma ou mais obras. Essa funcionalidade terá finalidade demonstrativa: a API validará a solicitação e manterá o registro em memória durante sua execução, sem realizar pagamento real, cobrança ou movimentação financeira.
 
 A plataforma não utilizará serviços externos de pagamento. A compra simulada não representa uma venda financeira efetiva nem garante disponibilidade, envio ou entrega da obra. O contato com a artista pelo Instagram continuará disponível para dúvidas e encomendas personalizadas.
 
@@ -58,8 +58,8 @@ O sucesso da primeira versão será avaliado considerando:
 - Facilidade de navegação pela plataforma.
 - Funcionamento correto dos links para Instagram e TikTok.
 - Funcionamento adequado em computadores e dispositivos móveis.
-- Funcionamento do fluxo de compra simulada e registro da operação no banco de dados.
-A avaliação será realizada por meio de testes funcionais e validação da experiência de navegação. A compra simulada será avaliada pela conclusão do fluxo e pela persistência do registro, sem depender de vendas ou pagamentos reais.
+- Funcionamento do fluxo de compra simulada e registro temporário da operação em memória.
+A avaliação será realizada por meio de testes automatizados e validação da experiência de navegação. A compra simulada será avaliada pela conclusão do fluxo, sem depender de vendas ou pagamentos reais.
 
 ## 4. Público-alvo e stakeholders
 
@@ -99,14 +99,14 @@ A primeira versão deverá contemplar:
 - Informações das obras: apresentação de imagens, títulos quando disponíveis, descrições e preços quando aplicável.
 - Contato e encomendas: orientação para que os interessados entrem em contato pelo Instagram, incluindo dúvidas sobre obras e solicitações personalizadas.
 - Redes sociais: disponibilização de links para os perfis oficiais do Instagram e TikTok.
-- Compra simulada: possibilidade de selecionar uma obra e confirmar uma compra demonstrativa, com validação pela API, registro no banco de dados e apresentação de uma confirmação ao visitante.
+- Compra simulada: possibilidade de selecionar uma ou mais obras e confirmar uma compra demonstrativa, com validação pela API, registro temporário em memória e apresentação de uma confirmação ao visitante.
 - Responsividade: adaptação da plataforma para computadores, tablets e dispositivos móveis.
 
 ### 5.2 Funcionalidades fora do escopo da V1
 
 Não farão parte da primeira versão:
 - Pagamentos reais diretamente pelo site ou por serviços externos.
-- Carrinho de compras com múltiplos itens e processamento de pedidos comerciais.
+- Processamento de pedidos comerciais, pagamentos reais e gestão de venda ou entrega.
 - Cálculo ou integração de frete.
 - Cadastro e autenticação de clientes.
 - Acompanhamento de pedidos.
@@ -141,7 +141,7 @@ Em versões posteriores, poderão ser considerados:
 1. Visualiza imagem, descrição e preço, quando disponível.
 1. Caso queira experimentar o fluxo de compra, seleciona a opção de compra simulada.
 1. Confirma a operação demonstrativa.
-1. O sistema envia a solicitação à API, que valida a obra e os dados necessários e registra a compra simulada no banco de dados.
+1. O sistema envia a solicitação à API, que valida as obras e mantém temporariamente a compra simulada em memória.
 1. O visitante recebe uma mensagem de confirmação informando que a operação foi registrada como simulação, sem pagamento real.
 1. Caso tenha dúvidas ou queira tratar de uma encomenda personalizada, o visitante poderá acessar o Instagram da artista.
 ### 6.2 Jornada para encomendas personalizadas
@@ -159,7 +159,7 @@ O visitante também poderá acessar diretamente os perfis oficiais do Instagram 
 - Conhecer a história e a trajetória da artista.
 - Visualizar a galeria de obras.
 - Consultar informações e preços das produções.
-- Realizar e confirmar uma compra simulada de uma obra.
+- Realizar e confirmar uma compra simulada de uma ou mais obras.
 - Receber a confirmação do registro da compra simulada.
 - Demonstrar interesse em uma obra por meio do Instagram.
 - Solicitar informações sobre encomendas personalizadas.
@@ -197,11 +197,11 @@ RF09 — Disponibilizar links das redes sociais: o sistema deverá oferecer aces
 
 ### 7.5 Compra simulada
 
-RF10 — Iniciar compra simulada: o sistema deverá permitir que o visitante inicie uma compra simulada a partir de uma obra disponível na galeria.
+RF10 — Iniciar compra simulada: o sistema deverá permitir que o visitante selecione uma ou mais obras disponíveis na galeria para uma compra simulada.
 
 RF11 — Validar solicitação de compra: a API deverá validar a identificação da obra e os dados necessários para a operação antes de registrar a compra. O valor utilizado deverá corresponder ao valor definido para a obra no lado confiável da aplicação, não devendo ser aceito sem validação apenas por ter sido enviado pelo navegador.
 
-RF12 — Registrar compra simulada: após a validação, a API deverá registrar no banco de dados as informações essenciais da compra simulada, incluindo identificador do registro, identificação da obra, valor considerado na operação e data e hora do registro.
+RF12 — Registrar compra simulada: após a validação, a API deverá manter em memória as informações essenciais da compra simulada, incluindo identificador, obras selecionadas, valores considerados, total e status. O registro é temporário e não persiste após o encerramento da API.
 
 RF13 — Apresentar confirmação: após o registro bem-sucedido, o sistema deverá informar ao visitante que a compra simulada foi concluída. Em caso de falha na validação ou no registro, deverá apresentar uma mensagem adequada, sem informar sucesso indevidamente.
 
@@ -232,15 +232,15 @@ RNF06 — Segurança básica: a plataforma deverá evitar a exposição de infor
 Os critérios de aceite estabelecem as condições necessárias para considerar a primeira versão da plataforma funcional e adequada ao que foi proposto.
 1. A página de apresentação deverá estar acessível e apresentar claramente a história e a identidade artística da artista.
 1. A galeria deverá exibir as obras com imagens, descrições e preços quando disponíveis.
-1. O visitante deverá conseguir iniciar e confirmar a compra simulada de uma obra.
-1. A API deverá validar a solicitação e registrar a compra simulada no banco de dados.
+1. O visitante deverá conseguir selecionar uma ou mais obras e confirmar a compra simulada.
+1. A API deverá validar a solicitação e manter a compra simulada em memória durante sua execução.
 1. Após o registro, o visitante deverá receber uma confirmação que deixe claro que se trata de uma simulação, sem pagamento real.
 1. O link do Instagram deverá direcionar corretamente ao perfil oficial da artista, permitindo o contato pelo direct.
 1. O site deverá funcionar adequadamente em celulares, tablets e computadores, sem apresentar problemas que prejudiquem a navegação.
 1. A navegação deverá ser simples, permitindo que os visitantes encontrem as principais informações da plataforma com facilidade.
 1. Os links para os perfis oficiais do Instagram e TikTok deverão funcionar corretamente.
 1. A plataforma não deverá realizar pagamentos reais, cobranças ou movimentações financeiras.
-1. A primeira versão não deverá incluir painel administrativo, cadastro de clientes, carrinho de múltiplos itens ou gerenciamento comercial automatizado de pedidos.
+1. A primeira versão não deverá incluir painel administrativo, cadastro de clientes ou gerenciamento comercial automatizado de pedidos.
 ## 10. Dados e integrações
 
 ### 10.1 Dados utilizados pela plataforma
@@ -273,13 +273,13 @@ O TikTok terá finalidade de divulgação e acesso ao conteúdo publicado pela a
 
 ### 10.3 Compra simulada, pagamentos e transações
 
-A primeira versão contará com uma funcionalidade de compra simulada. A solicitação será enviada pelo front-end Angular à API em ASP.NET Core, que deverá validar os dados da operação e registrar a compra simulada no SQL Server.
+A primeira versão contará com uma funcionalidade de compra simulada. A solicitação será enviada pelo front-end Angular à API em ASP.NET Core, que valida as identificações das obras e registra a compra em memória durante a execução da API. O carrinho permite selecionar mais de uma obra.
 
-O registro deverá guardar, no mínimo, um identificador da compra, a identificação da obra, o valor considerado no momento da simulação e a data e hora do registro. O modelo detalhado dos dados será especificado na documentação técnica.
+O registro em memória contém identificador da compra, as obras selecionadas, os valores considerados, o total e o status da compra. Como não há banco de dados, os registros são perdidos quando a API é encerrada ou reiniciada.
 
 A compra é exclusivamente demonstrativa. Não haverá cobrança, processamento de transação financeira, integração com cartão de crédito, gateway ou serviço externo de pagamento, nem movimentação real de dinheiro. A confirmação apresentada ao visitante deverá deixar essa condição explícita.
 
-A V1 não terá carrinho de múltiplos itens, cálculo ou integração de frete, nem acompanhamento comercial de pedidos. O registro da compra simulada não deve ser interpretado como confirmação de venda ou entrega da obra.
+A V1 terá um carrinho simples com múltiplas obras para demonstração. Não haverá cálculo ou integração de frete, nem acompanhamento comercial de pedidos. O registro da compra simulada não deve ser interpretado como confirmação de venda ou entrega da obra.
 
 ### 10.4 Gerenciamento dos dados
 
@@ -287,7 +287,7 @@ As informações e imagens das obras serão inseridas e atualizadas pelo desenvo
 
 Não haverá painel administrativo ou ferramenta de gerenciamento disponibilizada à artista na V1.
 
-As informações das obras permanecerão previamente definidas no projeto, sem painel administrativo ou CRUD para seu gerenciamento. Os registros das compras simuladas serão persistidos no SQL Server. A API será desenvolvida em C# com ASP.NET Core Web API, utilizando Entity Framework Core para acesso e persistência dos dados. O detalhamento da estrutura técnica será apresentado no TDD.
+As informações das obras permanecem previamente definidas no projeto, sem painel administrativo ou CRUD para seu gerenciamento. As compras são guardadas temporariamente em memória pela API, sem SQL Server ou Entity Framework Core. A API é desenvolvida em C# com ASP.NET Core Web API. O detalhamento da estrutura técnica está no TDD.
 
 ## 11. Riscos, premissas e dependências
 
@@ -309,7 +309,7 @@ Compatibilidade e responsividade: diferenças entre dispositivos e navegadores p
 - O Instagram e o TikTok da artista estarão disponíveis para divulgação e acesso dos visitantes.
 - O contato sobre obras e encomendas será realizado pelo direct do Instagram.
 - A primeira versão permitirá somente compras simuladas, sem vendas financeiras efetivas, cobranças ou pagamentos reais.
-- Os registros das compras simuladas serão armazenados no banco de dados da aplicação.
+- Os registros das compras simuladas existem somente durante a execução da API e não precisam ser preservados após seu encerramento nesta versão demonstrativa.
 - A inclusão e atualização dos conteúdos serão realizadas pelo desenvolvedor.
 
 ### 11.3 Dependências
@@ -329,7 +329,7 @@ Algumas decisões ainda poderão ser definidas durante o planejamento e o desenv
 
 - Definição da identidade visual definitiva, incluindo paleta de cores, tipografia e elementos gráficos.
 - Definição da organização visual das páginas e da navegação.
-- Definição dos detalhes do armazenamento e gerenciamento do conteúdo estático das obras; os registros de compras simuladas serão armazenados no SQL Server.
+- Definição de eventual persistência durável para compras, caso ela se torne necessária em uma versão futura.
 - Definição do ambiente de hospedagem e publicação do site.
 - Organização e seleção das imagens e informações que serão utilizadas na galeria.
 - Definição de possíveis categorias ou formas de organização das obras.

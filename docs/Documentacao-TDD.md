@@ -2,10 +2,10 @@
 
 ## Documento de Design Técnico
 
-Versão: 0.2
+Versão: 0.3
 Status: Revisado
 Projeto: Alma E Arte
-Documento de referência: PRD --- Alma E Arte, versão 0.7
+Documento de referência: PRD --- Alma E Arte, versão 0.8
 
 ## 1. Introdução
 
@@ -25,7 +25,7 @@ segurança e a estratégia de testes.
 ### 1.3 Referência ao PRD
 
 O desenvolvimento técnico terá como referência o Product Requirements
-Document (PRD), versão 0.7, que define os objetivos, funcionalidades,
+Document (PRD), versão 0.8, que define os objetivos, funcionalidades,
 requisitos e limitações da primeira versão da plataforma.
 
 As decisões técnicas deste documento deverão respeitar o escopo
@@ -51,9 +51,11 @@ oficial das obras. Essas informações serão mantidas em uma fonte
 estática controlada pela aplicação e poderão ser disponibilizadas ao
 Front-end por meio de uma operação de consulta.
 
-O banco de dados SQL Server será utilizado inicialmente para armazenar
-os registros das compras simuladas. Não haverá processamento de
-pagamentos, cobranças ou movimentações financeiras.
+As compras simuladas são armazenadas em uma lista em memória na API.
+Elas existem somente enquanto o processo está em execução e são perdidas
+quando a API é encerrada ou reiniciada. Não há banco de dados nesta
+versão. Não haverá processamento de pagamentos, cobranças ou
+movimentações financeiras reais.
 
 ## 3. Stack tecnológica
 
@@ -64,8 +66,7 @@ As tecnologias previstas para o desenvolvimento são:
 - Back-end: C#.
 - Framework do Back-end: ASP.NET Core.
 - Comunicação: API REST por meio de requisições HTTP.
-- Banco de dados: SQL Server.
-- ORM: Entity Framework Core.
+- Armazenamento de compras: memória do processo da API (temporário).
 O site será responsivo e deverá proporcionar uma experiência intuitiva
 para a apresentação das obras e realização da compra simulada.
 
@@ -84,7 +85,7 @@ O Angular será responsável por:
 - Apresentar a página inicial e as informações sobre a artista.
 - Exibir a galeria e os detalhes das obras.
 - Apresentar os preços disponibilizados pela aplicação.
-- Permitir que o visitante inicie e confirme uma compra simulada.
+- Permitir que o visitante selecione várias obras e confirme uma compra simulada.
 - Enviar as solicitações à API.
 - Apresentar mensagens de sucesso ou falha conforme a resposta
 recebida.
@@ -102,8 +103,7 @@ O ASP.NET Core será responsável por:
 compra.
 - Consultar o preço oficial da obra em uma fonte controlada pelo
 Back-end.
-- Registrar a compra simulada no SQL Server por meio do Entity
-Framework Core.
+- Registrar a compra simulada em memória e permitir sua confirmação simulada.
 - Retornar respostas adequadas ao Front-end.
 
 ### 4.3 Fonte de dados das obras
@@ -126,9 +126,8 @@ navegador.
 
 ## 5. Modelagem de dados
 
-Como o projeto não prevê cadastro dinâmico de obras, o banco de dados
-será utilizado inicialmente para armazenar os registros das compras
-simuladas.
+As obras são definidas estaticamente no projeto. As compras simuladas
+são mantidas temporariamente em memória pela API, sem banco de dados.
 
 ### 5.1 Entidade Compra
 
@@ -136,13 +135,13 @@ A estrutura inicial poderá conter uma entidade de compra com os
 seguintes dados:
 
 - Id: identificador único do registro da compra simulada.
-- ObraId: identificação da obra relacionada à operação.
-- Preco: valor oficial considerado no momento da simulação.
-- DataCompra: data e horário em que a compra simulada foi
-registrada.
-Os nomes definitivos das propriedades e os tipos de dados serão
-definidos durante a implementação e configuração do Entity Framework
-Core.
+- Obras: lista das obras selecionadas na compra.
+- Total: soma dos preços oficiais das obras selecionadas.
+- Status: estado da compra simulada, atualizado pela confirmação.
+
+Os registros ficam em uma lista estática em memória no repositório da
+infraestrutura. Não são gravados em disco e não sobrevivem ao reinício
+da API.
 
 ### 5.2 Validação do preço
 
@@ -150,8 +149,8 @@ A API não deverá confiar no preço enviado pelo Angular. Ao receber uma
 solicitação, deverá localizar a obra na fonte controlada pelo Back-end e
 obter o preço oficial.
 
-O valor persistido deverá ser o preço obtido pelo Back-end, e não um
-valor arbitrário enviado pelo navegador.
+O valor usado na compra é calculado pelo Back-end com base nos preços
+das obras cadastradas, e não em valores enviados pelo navegador.
 
 Caso a obra não exista ou não possua preço definido, a API deverá
 rejeitar a solicitação e não registrar a compra simulada.
@@ -165,17 +164,18 @@ A comunicação entre o Front-end e o Back-end será realizada por meio de
 uma API REST.
 
 Os endpoints previstos inicialmente são:
-GET /obras
+GET /api/obras
 Responsável por disponibilizar as informações das obras previamente
 definidas, incluindo os dados necessários para a apresentação da
 galeria.
 
 Esse endpoint terá finalidade de consulta. Não permitirá cadastrar,
 editar ou remover obras.
-POST /compras
+POST /api/compras
 Responsável por receber os dados necessários para iniciar uma compra
-simulada, validar a identificação da obra, consultar o preço oficial e
-registrar a operação no banco de dados.
+simulada, validar as identificações das obras, consultar os preços
+oficiais e registrar temporariamente a operação em memória. A requisição
+recebe uma lista de identificadores (`obraIds`).
 
 A solicitação deverá identificar a obra. O preço enviado pelo Front-end,
 caso exista na requisição, não deverá ser utilizado como fonte confiável
@@ -188,13 +188,10 @@ confirmação da simulação.
 Em caso de obra inexistente, ausência de preço ou falha no registro, a
 API deverá retornar uma resposta de erro adequada, sem indicar que a
 compra foi concluída.
-GET /compras/{id} --- opcional
-Poderá ser implementado caso surja uma necessidade concreta de consultar
-uma compra simulada específica pelo identificador.
-
-Esse endpoint não é essencial para o fluxo principal definido no PRD e
-sua implementação ficará condicionada à necessidade identificada durante
-o desenvolvimento.
+POST /api/compras/{id}/confirmar-pagamento
+Atualiza o status da compra simulada identificada pelo GUID. Retorna a
+compra atualizada ou `404` quando não existe. Essa confirmação é apenas
+demonstrativa e não processa um pagamento real.
 
 No Angular, haverá um serviço responsável por realizar as chamadas à API
 e componentes responsáveis por apresentar as informações e a confirmação
@@ -238,34 +235,34 @@ principais funcionalidades e a comunicação entre seus componentes.
 
 Estão previstos:
 
-### 8.1 Testes unitários
+### 8.1 Testes de domínio
 
-Verificar as regras de negócio do Back-end, especialmente:
-
-- Processamento de uma compra simulada válida.
-- Rejeição de uma obra inexistente.
-- Rejeição de uma obra sem preço definido.
-- Utilização do preço oficial da obra, mesmo quando a requisição
-apresentar um valor diferente.
-- Comportamento adequado diante de dados obrigatórios inválidos.
+Os testes MSTest do domínio verificam a criação da compra, o cálculo do
+total pela soma dos preços das obras e a atualização do status após a
+confirmação.
 
 ### 8.2 Testes de integração
 
-Verificar o funcionamento da API e sua comunicação com o banco de dados,
-incluindo:
-- Registro de uma compra simulada no SQL Server.
-- Persistência dos dados essenciais da compra.
-- Comportamento da API quando ocorre uma falha no registro.
-- Retorno adequado das respostas dos endpoints.
+Os testes MSTest de integração usam `WebApplicationFactory` e verificam
+os endpoints HTTP da API com os repositórios em memória: consulta de
+obras, criação de compra válida, rejeição de lista vazia ou obra
+inválida, confirmação de compra existente e resposta para compra
+inexistente. Eles não verificam banco de dados nem persistência em disco.
 
-### 8.3 Testes funcionais
+### 8.3 Testes automatizados do Front-end
 
 Verificar o fluxo de compra simulada no Front-end, desde a seleção da
 obra até a apresentação da confirmação.
 
-Também deverão ser verificados os cenários em que a compra não pode ser
-concluída, garantindo que o visitante receba uma mensagem adequada e não
-seja informado de um sucesso indevido.
+Os testes Angular cobrem a criação e renderização do app, a página inicial
+e o comportamento do componente de sessão de compra, incluindo sucesso e
+falha na comunicação simulada.
+
+### 8.4 Teste E2E
+
+O projeto Playwright com MSTest verifica o fluxo do visitante no navegador
+do site até a conclusão da compra simulada. A API e o Front-end precisam
+estar em execução nos endereços configurados pelo teste.
 
 ## 9. Requisitos técnicos
 
@@ -280,7 +277,7 @@ Entre eles:
 - Separação adequada das responsabilidades entre Front-end e Back-end.
 - Comunicação consistente entre a aplicação Angular e a API.
 - Validação das informações no Back-end.
-- Persistência dos registros das compras simuladas no SQL Server.
+- Armazenamento temporário das compras em memória durante a execução da API.
 - Manutenção centralizada das informações confiáveis das obras, sem
 gerenciamento dinâmico na V1.
 
@@ -294,9 +291,8 @@ Core.
 consulta.
 1. Desenvolver a estrutura visual e o layout da galeria utilizando
 Angular.
-1. Implementar a entidade de compra e configurar o acesso ao SQL Server
-com Entity Framework Core.
-1. Desenvolver o endpoint responsável pelo registro das compras
+1. Implementar a compra simulada com repositório em memória.
+1. Desenvolver os endpoints de registro e confirmação das compras
 simuladas.
 1. Implementar as validações da obra e do preço oficial no Back-end.
 1. Integrar o Front-end com o Back-end.
