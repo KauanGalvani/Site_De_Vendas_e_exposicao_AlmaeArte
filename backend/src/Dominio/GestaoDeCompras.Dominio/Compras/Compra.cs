@@ -19,6 +19,22 @@ public class Compra
     Status = "Aguardando pagamento";
   }
 
+  public static Compra Restaurar(
+      Guid id,
+      DateTimeOffset criadoEm,
+      IReadOnlyList<Obra> obras,
+      string status)
+  {
+    var compra = new Compra(obras)
+    {
+      Id = id,
+      CriadoEm = criadoEm,
+      Status = status
+    };
+
+    return compra;
+  }
+
   public void ConfirmarPagamento()
   {
     Status = "Pagamento confirmado";

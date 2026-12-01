@@ -2,10 +2,10 @@
 
 ## Documento de Design Técnico
 
-Versão: 0.3
+Versão: 0.4
 Status: Revisado
 Projeto: Alma E Arte
-Documento de referência: PRD --- Alma E Arte, versão 0.8
+Documento de referência: PRD --- Alma E Arte, versão 0.9
 
 ## 1. Introdução
 
@@ -25,7 +25,7 @@ segurança e a estratégia de testes.
 ### 1.3 Referência ao PRD
 
 O desenvolvimento técnico terá como referência o Product Requirements
-Document (PRD), versão 0.8, que define os objetivos, funcionalidades,
+Document (PRD), versão 0.9, que define os objetivos, funcionalidades,
 requisitos e limitações da primeira versão da plataforma.
 
 As decisões técnicas deste documento deverão respeitar o escopo
@@ -44,18 +44,13 @@ Back-end será construído com C# e ASP.NET Core, disponibilizando uma API
 REST para fornecer as informações necessárias e registrar compras
 simuladas.
 
-As obras serão previamente definidas no projeto, sem funcionalidades de
-cadastro, edição ou remoção na V1. Para permitir a validação confiável
-das compras, o Back-end deverá ter acesso à identificação e ao preço
-oficial das obras. Essas informações serão mantidas em uma fonte
-estática controlada pela aplicação e poderão ser disponibilizadas ao
-Front-end por meio de uma operação de consulta.
+As obras são armazenadas em SQL Server, sem funcionalidades de cadastro,
+edição ou remoção na V1. A API consulta a identificação e o preço oficial
+das obras no banco para validar cada compra simulada.
 
-As compras simuladas são armazenadas em uma lista em memória na API.
-Elas existem somente enquanto o processo está em execução e são perdidas
-quando a API é encerrada ou reiniciada. Não há banco de dados nesta
-versão. Não haverá processamento de pagamentos, cobranças ou
-movimentações financeiras reais.
+As compras e seus itens também são persistidos no SQL Server por meio do
+Entity Framework Core. Não haverá processamento de pagamentos, cobranças
+ou movimentações financeiras reais.
 
 ## 3. Stack tecnológica
 
@@ -66,7 +61,8 @@ As tecnologias previstas para o desenvolvimento são:
 - Back-end: C#.
 - Framework do Back-end: ASP.NET Core.
 - Comunicação: API REST por meio de requisições HTTP.
-- Armazenamento de compras: memória do processo da API (temporário).
+- Banco de dados: SQL Server (LocalDB no ambiente local).
+- ORM: Entity Framework Core, provedor SQL Server.
 O site será responsivo e deverá proporcionar uma experiência intuitiva
 para a apresentação das obras e realização da compra simulada.
 
@@ -103,22 +99,19 @@ O ASP.NET Core será responsável por:
 compra.
 - Consultar o preço oficial da obra em uma fonte controlada pelo
 Back-end.
-- Registrar a compra simulada em memória e permitir sua confirmação simulada.
+- Registrar a compra simulada no SQL Server e permitir sua confirmação simulada.
 - Retornar respostas adequadas ao Front-end.
 
 ### 4.3 Fonte de dados das obras
 
-As obras serão previamente definidas no projeto e não terão
-gerenciamento dinâmico na V1.
-
-A identificação, a descrição e o preço oficial de cada obra deverão
-estar disponíveis ao Back-end em uma fonte estática controlada pela
-aplicação. O Front-end poderá consultar as informações disponibilizadas
-pela API para apresentar a galeria.
+As obras serão armazenadas na tabela `Obras_TB` e não terão
+gerenciamento dinâmico na V1. A API consultará a identificação, a
+descrição e o preço oficial diretamente nessa tabela. Quando ela estiver
+vazia, o inicializador do banco incluirá o catálogo inicial do projeto.
 
 Não será implementado CRUD de obras nem painel administrativo. A
 inclusão e a atualização dos dados continuarão sob responsabilidade do
-desenvolvedor.
+desenvolvedor, por meio do banco de dados.
 
 Essa definição permite que a API valide o preço utilizando uma fonte
 confiável, sem depender exclusivamente dos dados enviados pelo
@@ -126,22 +119,20 @@ navegador.
 
 ## 5. Modelagem de dados
 
-As obras são definidas estaticamente no projeto. As compras simuladas
-são mantidas temporariamente em memória pela API, sem banco de dados.
+As obras são mantidas na tabela `Obras_TB`. As compras e seus itens são
+armazenados em `Compras_TB` e `ItensCompra_TB`.
 
 ### 5.1 Entidade Compra
 
-A estrutura inicial poderá conter uma entidade de compra com os
-seguintes dados:
+A compra persistida contém os seguintes dados:
 
 - Id: identificador único do registro da compra simulada.
-- Obras: lista das obras selecionadas na compra.
-- Total: soma dos preços oficiais das obras selecionadas.
+- CriadoEm: data e hora da compra.
 - Status: estado da compra simulada, atualizado pela confirmação.
+- Itens: obras selecionadas e preço unitário considerado no momento da simulação.
 
-Os registros ficam em uma lista estática em memória no repositório da
-infraestrutura. Não são gravados em disco e não sobrevivem ao reinício
-da API.
+O total não é duplicado no banco: é calculado pela API somando os preços
+unitários dos itens da compra.
 
 ### 5.2 Validação do preço
 
@@ -149,8 +140,8 @@ A API não deverá confiar no preço enviado pelo Angular. Ao receber uma
 solicitação, deverá localizar a obra na fonte controlada pelo Back-end e
 obter o preço oficial.
 
-O valor usado na compra é calculado pelo Back-end com base nos preços
-das obras cadastradas, e não em valores enviados pelo navegador.
+O preço usado na compra é consultado pelo Back-end na tabela
+`Obras_TB`, e não é aceito a partir de valores enviados pelo navegador.
 
 Caso a obra não exista ou não possua preço definido, a API deverá
 rejeitar a solicitação e não registrar a compra simulada.
@@ -174,8 +165,8 @@ editar ou remover obras.
 POST /api/compras
 Responsável por receber os dados necessários para iniciar uma compra
 simulada, validar as identificações das obras, consultar os preços
-oficiais e registrar temporariamente a operação em memória. A requisição
-recebe uma lista de identificadores (`obraIds`).
+oficiais e registrar a operação no SQL Server. A requisição recebe uma
+lista de identificadores (`obraIds`).
 
 A solicitação deverá identificar a obra. O preço enviado pelo Front-end,
 caso exista na requisição, não deverá ser utilizado como fonte confiável
@@ -244,10 +235,10 @@ confirmação.
 ### 8.2 Testes de integração
 
 Os testes MSTest de integração usam `WebApplicationFactory` e verificam
-os endpoints HTTP da API com os repositórios em memória: consulta de
-obras, criação de compra válida, rejeição de lista vazia ou obra
-inválida, confirmação de compra existente e resposta para compra
-inexistente. Eles não verificam banco de dados nem persistência em disco.
+os endpoints HTTP da API com SQL Server: consulta de obras, criação de
+compra válida, rejeição de lista vazia ou obra inválida, confirmação de
+compra existente e resposta para compra inexistente. O banco configurado
+para Desenvolvimento precisa estar disponível durante esses testes.
 
 ### 8.3 Testes automatizados do Front-end
 
@@ -277,7 +268,7 @@ Entre eles:
 - Separação adequada das responsabilidades entre Front-end e Back-end.
 - Comunicação consistente entre a aplicação Angular e a API.
 - Validação das informações no Back-end.
-- Armazenamento temporário das compras em memória durante a execução da API.
+- Persistência das compras simuladas e seus itens no SQL Server.
 - Manutenção centralizada das informações confiáveis das obras, sem
 gerenciamento dinâmico na V1.
 
@@ -287,11 +278,11 @@ O desenvolvimento será organizado em etapas para facilitar a
 implementação e o acompanhamento do projeto.
 1. Definir a estrutura inicial do projeto Angular e do Back-end ASP.NET
 Core.
-1. Organizar as informações estáticas das obras e disponibilizar sua
-consulta.
+1. Preparar o catálogo inicial e disponibilizar a consulta das obras
+armazenadas no banco.
 1. Desenvolver a estrutura visual e o layout da galeria utilizando
 Angular.
-1. Implementar a compra simulada com repositório em memória.
+1. Persistir obras, compras e itens usando Entity Framework Core e SQL Server.
 1. Desenvolver os endpoints de registro e confirmação das compras
 simuladas.
 1. Implementar as validações da obra e do preço oficial no Back-end.

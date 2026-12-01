@@ -1,9 +1,7 @@
 using GestaoDeCompras.Aplicacao.Compras;
 using GestaoDeCompras.Aplicacao.Obras;
-using GestaoDeCompras.Dominio.Compras;
-using GestaoDeCompras.Dominio.Obras;
-using GestaoDeCompras.Infra.Compras;
-using GestaoDeCompras.Infra.Obras;
+using GestaoDeCompras.Infra.BancoDeDados;
+using GestaoDeCompras.Infra.Configuracao;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,13 +19,18 @@ builder.Services.AddCors(options =>
   });
 });
 
-builder.Services.AddScoped<IRepositorioObras, RepositorioObrasEmMemoria>();
+builder.Services.AddInfraestrutura(builder.Configuration);
 builder.Services.AddScoped<ListarObras>();
-builder.Services.AddScoped<IRepositorioCompra, RepositorioCompraEmMemoria>();
 builder.Services.AddScoped<RegistrarCompra>();
 builder.Services.AddScoped<ConfirmarPagamentoCompra>();
 
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+  var dbContext = scope.ServiceProvider.GetRequiredService<GestaoDeComprasDbContext>();
+  await InicializadorBancoDeDados.InicializarAsync(dbContext);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -15,6 +15,7 @@ docs/           Documentação do projeto
 
 - .NET SDK 10.0.
 - Node.js 22.22.3 ou superior (ou uma versão compatível com Angular 22) e npm.
+- SQL Server LocalDB com o banco `GestaoDeCompraDB` e as tabelas `Obras_TB`, `Compras_TB` e `ItensCompra_TB`.
 
 ## Executar o front-end
 
@@ -38,7 +39,9 @@ dotnet restore
 dotnet run --project src/Api/GestaoDeCompras.WebApi/GestaoDeCompras.WebApi.csproj --launch-profile http
 ```
 
-A API ficará disponível em `http://localhost:5278`. Ela oferece consulta das obras (`GET /api/obras`), registro de compra simulada (`POST /api/compras`) e confirmação simulada (`POST /api/compras/{id}/confirmar-pagamento`). As compras ficam em memória enquanto a API estiver em execução e são apagadas quando ela reinicia.
+A API ficará disponível em `http://localhost:5278`. A conexão local está em `backend/src/Api/GestaoDeCompras.WebApi/appsettings.Development.json`. A API oferece consulta das obras (`GET /api/obras`), registro de compra simulada (`POST /api/compras`) e confirmação simulada (`POST /api/compras/{id}/confirmar-pagamento`). Compras e itens são armazenados no SQL Server. Se `Obras_TB` estiver vazia, a API adiciona o catálogo inicial.
+
+Para configurar outro SQL Server na publicação, defina a variável de ambiente `ConnectionStrings__GestaoDeCompras` com a connection string do ambiente. Não coloque senhas no repositório.
 
 ## Executar os testes
 
@@ -59,7 +62,7 @@ dotnet test tests/GestaoDeCompras.Dominio.Tests/GestaoDeCompras.Dominio.Tests.cs
 dotnet test tests/GestaoDeCompras.Integracao.Tests/GestaoDeCompras.Integracao.Tests.csproj
 ```
 
-Os testes de integração inicializam a API com `WebApplicationFactory`; não é necessário iniciar a API separadamente para eles.
+Os testes de integração inicializam a API com `WebApplicationFactory` e usam a conexão SQL Server configurada para Desenvolvimento. O LocalDB e as três tabelas precisam estar disponíveis.
 
 ### Back-end: E2E
 

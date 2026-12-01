@@ -19,6 +19,7 @@ public class ConfirmarPagamentoCompra
             return null;
 
         compra.ConfirmarPagamento();
+        await repositorioCompra.AtualizarAsync(compra);
         return compra;
     }
 }
