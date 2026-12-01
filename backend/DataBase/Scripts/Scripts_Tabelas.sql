@@ -27,7 +27,7 @@ GO
 IF OBJECT_ID(N'dbo.ItensCompra_TB', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[ItensCompra_TB] (
-        [Id] int IDENTITY(1,1) NOT NULL,
+        [Id] uniqueidentifier NOT NULL,
         [CompraId] uniqueidentifier NOT NULL,
         [ObraId] int NOT NULL,
         [PrecoUnitario] decimal(18,2) NOT NULL,

@@ -31,9 +31,6 @@ public sealed class GestaoDeComprasDbContext(
       compra.Property(item => item.Id).ValueGeneratedNever();
       compra.Property(item => item.CriadoEm)
           .HasColumnType("datetime2(7)")
-          .HasConversion(
-              valor => valor.UtcDateTime,
-              valor => new DateTimeOffset(DateTime.SpecifyKind(valor, DateTimeKind.Utc)))
           .IsRequired();
       compra.Property(item => item.Status).HasMaxLength(30).IsRequired();
 
@@ -48,7 +45,7 @@ public sealed class GestaoDeComprasDbContext(
     {
       item.ToTable("ItensCompra_TB", "dbo");
       item.HasKey(registro => registro.Id).HasName("PK_ItensCompra_TB");
-      item.Property(registro => registro.Id).ValueGeneratedOnAdd();
+      item.Property(registro => registro.Id).ValueGeneratedNever();
       item.Property(registro => registro.CompraId).IsRequired();
       item.Property(registro => registro.ObraId).IsRequired();
       item.Property(registro => registro.PrecoUnitario)

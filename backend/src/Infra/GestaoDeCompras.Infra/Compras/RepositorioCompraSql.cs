@@ -34,10 +34,11 @@ public sealed class RepositorioCompraSql(GestaoDeComprasDbContext dbContext) : I
     var registro = new CompraPersistida
     {
       Id = compra.Id,
-      CriadoEm = compra.CriadoEm,
+      CriadoEm = compra.CriadoEm.UtcDateTime,
       Status = compra.Status,
       Itens = compra.Obras.Select(obra => new ItemCompraPersistido
       {
+        Id = Guid.NewGuid(),
         CompraId = compra.Id,
         ObraId = obra.Id,
         PrecoUnitario = obra.Preco
@@ -74,6 +75,9 @@ public sealed class RepositorioCompraSql(GestaoDeComprasDbContext dbContext) : I
             item.PrecoUnitario))
         .ToList();
 
-    return Compra.Restaurar(registro.Id, registro.CriadoEm, obras, registro.Status);
+    var criadoEmUtc = new DateTimeOffset(
+        DateTime.SpecifyKind(registro.CriadoEm, DateTimeKind.Utc));
+
+    return Compra.Restaurar(registro.Id, criadoEmUtc, obras, registro.Status);
   }
 }
