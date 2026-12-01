@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
 import { SessaoDeCompra } from './sessao-de-compra';
 import { CompraRegistrada, ComprasService } from '../../services/compras.service';
 import { Obra } from '../../models/obra';
+import { Observable, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 
 describe('SessaoDeCompra', () => {
   let componente: SessaoDeCompra;
@@ -70,5 +71,19 @@ describe('SessaoDeCompra', () => {
     expect(idsEnviados).toEqual([[7]]);
     expect(compraEmitida).toEqual(compra);
     expect(componente.registrandoCompra()).toBe(false);
+  });
+
+  it('mostra erro quando a API falha ao registrar a compra', () => {
+    const erroSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    componente.obras = [obra];
+    respostaCompra$ = throwError(() => new Error('Falha de conexão'));
+
+    componente.registrarCompra();
+
+    expect(idsEnviados).toEqual([[7]]);
+    expect(componente.erroCompra()).toBe('Não foi possível registrar a compra. Tente novamente.');
+    expect(componente.registrandoCompra()).toBe(false);
+
+    erroSpy.mockRestore();
   });
 });
